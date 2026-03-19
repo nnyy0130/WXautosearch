@@ -1,0 +1,17 @@
+{
+  "stage_id": "16-export_publish",
+  "stage_name_cn": "导出发布",
+  "run_id": "我的文科论文",
+  "status": "done",
+  "decision": "proceed",
+  "output_artifacts": [
+    "export_plan.md",
+    "paper_final.md"
+  ],
+  "evidence_refs": [
+    "stage-16/paper_final.md"
+  ],
+  "error": null,
+  "ts": "2026-03-19T07:50:07.885962+00:00",
+  "next_stage": 17
+}

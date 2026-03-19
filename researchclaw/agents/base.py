@@ -83,7 +83,7 @@ class BaseAgent:
         system: str,
         user: str,
         *,
-        max_tokens: int = 4096,
+        max_tokens: int = 40960,
         temperature: float = 0.4,
         json_mode: bool = False,
     ) -> str:
@@ -104,7 +104,7 @@ class BaseAgent:
         system: str,
         user: str,
         *,
-        max_tokens: int = 4096,
+        max_tokens: int = 40960,
         temperature: float = 0.3,
     ) -> dict[str, Any]:
         """Send a chat message expecting JSON output.  Falls back to regex extraction."""

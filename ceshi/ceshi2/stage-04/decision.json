@@ -1,0 +1,17 @@
+{
+  "stage_id": "04-literature_collect",
+  "stage_name_cn": "文献收集",
+  "run_id": "我的文科论文",
+  "status": "done",
+  "decision": "proceed",
+  "output_artifacts": [
+    "literature_collection.md",
+    "literature_list.json"
+  ],
+  "evidence_refs": [
+    "stage-04/literature_collection.md"
+  ],
+  "error": null,
+  "ts": "2026-03-19T07:34:00.968516+00:00",
+  "next_stage": 5
+}

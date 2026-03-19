@@ -1,0 +1,16 @@
+{
+  "stage_id": "10-paper_outline",
+  "stage_name_cn": "论文大纲",
+  "run_id": "我的文科论文",
+  "status": "done",
+  "decision": "proceed",
+  "output_artifacts": [
+    "paper_outline.md"
+  ],
+  "evidence_refs": [
+    "stage-10/paper_outline.md"
+  ],
+  "error": null,
+  "ts": "2026-03-19T07:42:34.392943+00:00",
+  "next_stage": 11
+}

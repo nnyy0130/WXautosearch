@@ -1,0 +1,16 @@
+{
+  "stage_id": "03-search_strategy",
+  "stage_name_cn": "检索策略",
+  "run_id": "我的文科论文",
+  "status": "done",
+  "decision": "proceed",
+  "output_artifacts": [
+    "search_strategy.md"
+  ],
+  "evidence_refs": [
+    "stage-03/search_strategy.md"
+  ],
+  "error": null,
+  "ts": "2026-03-19T07:32:46.414661+00:00",
+  "next_stage": 4
+}

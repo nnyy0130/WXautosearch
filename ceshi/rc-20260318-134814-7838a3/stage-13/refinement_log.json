@@ -1,7 +1,0 @@
-{
-  "generated": "2026-03-18T14:53:28+00:00",
-  "mode": "simulated",
-  "skipped": true,
-  "skip_reason": "Iterative refinement not meaningful in simulated mode",
-  "metric_key": "primary_metric"
-}

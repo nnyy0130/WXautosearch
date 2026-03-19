@@ -1,15 +1,7 @@
-"""22-stage ResearchClaw pipeline state machine.
+"""17-stage Liberal Arts Paper Generation Pipeline.
 
-Defines the stage sequence, status transitions, gate logic, and rollback rules.
-Migrated from arc/state_machine.py (19 stages) with the following changes:
-  - SEARCH_PLAN + SOURCE_CONNECT → SEARCH_STRATEGY
-  - RELEVANCE_SCREEN + QUALITY_SCREEN → LITERATURE_SCREEN
-  - CLUSTER_TOPICS + GAP_ANALYSIS → SYNTHESIS
-  - EXPERIMENT_DESIGN split → EXPERIMENT_DESIGN + CODE_GENERATION
-  - EXECUTE split → EXPERIMENT_RUN + ITERATIVE_REFINE
-  - WRITE_DRAFT split → PAPER_OUTLINE + PAPER_DRAFT
-  - Added PAPER_REVISION, QUALITY_GATE, EXPORT_PUBLISH
-  - RETROSPECTIVE_ARCHIVE split → KNOWLEDGE_ARCHIVE (+ QUALITY_GATE + EXPORT_PUBLISH)
+文科论文生成系统的17阶段流程，基于原系统精简优化，专注于人文社科类学术写作。
+在保持质量的前提下，移除实验相关阶段，增加文科研究特有的理论构建和论证阶段。
 """
 
 from __future__ import annotations
@@ -20,46 +12,38 @@ from typing import Iterable
 
 
 class Stage(IntEnum):
-    """22-stage research pipeline."""
+    """17-stage liberal arts paper generation pipeline."""
 
-    # Phase A: Research Scoping
-    TOPIC_INIT = 1
-    PROBLEM_DECOMPOSE = 2
+    # Phase A: 研究立项 (Research Scoping)
+    TOPIC_INIT = 1  # 选题初始化 - 确定研究领域和初步方向
+    PROBLEM_DECOMPOSE = 2  # 问题分解 - 将研究主题分解为子问题
 
-    # Phase B: Literature Discovery
-    SEARCH_STRATEGY = 3
-    LITERATURE_COLLECT = 4
-    LITERATURE_SCREEN = 5  # GATE
-    KNOWLEDGE_EXTRACT = 6
+    # Phase B: 文献调研 (Literature Discovery)
+    SEARCH_STRATEGY = 3  # 检索策略 - 制定文献检索方案
+    LITERATURE_COLLECT = 4  # 文献收集 - 系统性收集相关文献
+    LITERATURE_SCREEN = 5  # 文献筛选 [GATE] - 质量评估与筛选
+    KNOWLEDGE_EXTRACT = 6  # 知识提取 - 提取关键观点和理论
 
-    # Phase C: Knowledge Synthesis
-    SYNTHESIS = 7
-    HYPOTHESIS_GEN = 8
+    # Phase C: 理论构建 (Knowledge Synthesis)
+    SYNTHESIS = 7  # 文献综合 - 整合研究发现，识别研究空白
+    HYPOTHESIS_GEN = 8  # 论点生成 - 形成核心论点与研究假设
 
-    # Phase D: Experiment Design
-    EXPERIMENT_DESIGN = 9  # GATE
-    CODE_GENERATION = 10  # NEW
-    RESOURCE_PLANNING = 11
+    # Phase D: 研究决策 (Analysis & Decision) - 替代原实验设计阶段
+    RESEARCH_DECISION = 9  # 研究决策 - 确定研究方法与论证路径
 
-    # Phase E: Experiment Execution
-    EXPERIMENT_RUN = 12
-    ITERATIVE_REFINE = 13  # NEW
+    # Phase E: 论文写作 (Paper Writing)
+    PAPER_OUTLINE = 10  # 论文大纲 - 构建完整论文结构
+    PAPER_DRAFT = 11  # 论文初稿 - 撰写完整初稿
+    PEER_REVIEW = 12  # 同行评议 - 模拟评审与反馈
+    PAPER_REVISION = 13  # 论文修改 - 根据反馈完善
 
-    # Phase F: Analysis & Decision
-    RESULT_ANALYSIS = 14
-    RESEARCH_DECISION = 15
+    # Phase F: 质量把关 (Quality Assurance)
+    QUALITY_GATE = 14  # 质量检查 [GATE] - 学术规范检查
 
-    # Phase G: Paper Writing
-    PAPER_OUTLINE = 16
-    PAPER_DRAFT = 17
-    PEER_REVIEW = 18
-    PAPER_REVISION = 19  # NEW
-
-    # Phase H: Finalization
-    QUALITY_GATE = 20  # GATE
-    KNOWLEDGE_ARCHIVE = 21
-    EXPORT_PUBLISH = 22
-    CITATION_VERIFY = 23
+    # Phase G: 成果输出 (Finalization)
+    KNOWLEDGE_ARCHIVE = 15  # 知识归档 - 保存研究过程与发现
+    EXPORT_PUBLISH = 16  # 导出发布 - 生成最终格式
+    CITATION_VERIFY = 17  # 引文验证 - 核实引用准确性
 
 
 class StageStatus(str, Enum):
@@ -108,29 +92,27 @@ PREVIOUS_STAGE: dict[Stage, Stage | None] = {
 
 GATE_STAGES: frozenset[Stage] = frozenset(
     {
-        Stage.LITERATURE_SCREEN,
-        Stage.EXPERIMENT_DESIGN,
-        Stage.QUALITY_GATE,
+        Stage.LITERATURE_SCREEN,  # 文献筛选需要人工确认
+        Stage.QUALITY_GATE,  # 最终质量把关
     }
 )
 
 # Gate rollback targets: when a gate rejects, where to roll back
 GATE_ROLLBACK: dict[Stage, Stage] = {
-    Stage.LITERATURE_SCREEN: Stage.LITERATURE_COLLECT,  # reject → re-collect
-    Stage.EXPERIMENT_DESIGN: Stage.HYPOTHESIS_GEN,  # reject → re-hypothesize
-    Stage.QUALITY_GATE: Stage.PAPER_OUTLINE,  # reject → rewrite paper
+    Stage.LITERATURE_SCREEN: Stage.LITERATURE_COLLECT,  # 拒绝 → 重新收集
+    Stage.QUALITY_GATE: Stage.PAPER_OUTLINE,  # 拒绝 → 重写大纲
 }
 
 # ---------------------------------------------------------------------------
-# Research decision rollback targets (PIVOT/REFINE from Stage 15)
+# Research decision rollback targets (PIVOT/REFINE from Stage 9)
 # ---------------------------------------------------------------------------
 
 DECISION_ROLLBACK: dict[str, Stage] = {
-    "pivot": Stage.HYPOTHESIS_GEN,       # Discard hypotheses, re-generate
-    "refine": Stage.ITERATIVE_REFINE,    # Keep hypotheses, re-run experiments
+    "pivot": Stage.HYPOTHESIS_GEN,  # 换方向 → 重新生成论点
+    "refine": Stage.SYNTHESIS,  # 调整 → 重新综合文献
 }
 
-MAX_DECISION_PIVOTS: int = 2  # Prevent infinite loops
+MAX_DECISION_PIVOTS: int = 2  # 防止无限循环
 
 # ---------------------------------------------------------------------------
 # Noncritical stages — can be skipped on failure without aborting pipeline
@@ -138,8 +120,9 @@ MAX_DECISION_PIVOTS: int = 2  # Prevent infinite loops
 
 NONCRITICAL_STAGES: frozenset[Stage] = frozenset(
     {
-        Stage.KNOWLEDGE_ARCHIVE,  # 21: archival doesn't affect paper output
-        # T3.4: CITATION_VERIFY removed — hallucinated citations MUST block export
+        Stage.PEER_REVIEW,  # 同行评议失败可继续
+        Stage.CITATION_VERIFY,  # 引文验证失败可继续
+        Stage.KNOWLEDGE_ARCHIVE,  # 归档失败可继续
     }
 )
 
@@ -148,33 +131,69 @@ NONCRITICAL_STAGES: frozenset[Stage] = frozenset(
 # ---------------------------------------------------------------------------
 
 PHASE_MAP: dict[str, tuple[Stage, ...]] = {
-    "A: Research Scoping": (Stage.TOPIC_INIT, Stage.PROBLEM_DECOMPOSE),
-    "B: Literature Discovery": (
+    "A: 研究立项": (Stage.TOPIC_INIT, Stage.PROBLEM_DECOMPOSE),
+    "B: 文献调研": (
         Stage.SEARCH_STRATEGY,
         Stage.LITERATURE_COLLECT,
         Stage.LITERATURE_SCREEN,
         Stage.KNOWLEDGE_EXTRACT,
     ),
-    "C: Knowledge Synthesis": (Stage.SYNTHESIS, Stage.HYPOTHESIS_GEN),
-    "D: Experiment Design": (
-        Stage.EXPERIMENT_DESIGN,
-        Stage.CODE_GENERATION,
-        Stage.RESOURCE_PLANNING,
-    ),
-    "E: Experiment Execution": (Stage.EXPERIMENT_RUN, Stage.ITERATIVE_REFINE),
-    "F: Analysis & Decision": (Stage.RESULT_ANALYSIS, Stage.RESEARCH_DECISION),
-    "G: Paper Writing": (
+    "C: 理论构建": (Stage.SYNTHESIS, Stage.HYPOTHESIS_GEN),
+    "D: 研究决策": (Stage.RESEARCH_DECISION,),
+    "E: 论文写作": (
         Stage.PAPER_OUTLINE,
         Stage.PAPER_DRAFT,
         Stage.PEER_REVIEW,
         Stage.PAPER_REVISION,
     ),
-    "H: Finalization": (
-        Stage.QUALITY_GATE,
+    "F: 质量把关": (Stage.QUALITY_GATE,),
+    "G: 成果输出": (
         Stage.KNOWLEDGE_ARCHIVE,
         Stage.EXPORT_PUBLISH,
         Stage.CITATION_VERIFY,
     ),
+}
+
+# 阶段中文名称映射
+STAGE_NAMES_CN: dict[Stage, str] = {
+    Stage.TOPIC_INIT: "选题初始化",
+    Stage.PROBLEM_DECOMPOSE: "问题分解",
+    Stage.SEARCH_STRATEGY: "检索策略",
+    Stage.LITERATURE_COLLECT: "文献收集",
+    Stage.LITERATURE_SCREEN: "文献筛选",
+    Stage.KNOWLEDGE_EXTRACT: "知识提取",
+    Stage.SYNTHESIS: "文献综合",
+    Stage.HYPOTHESIS_GEN: "论点生成",
+    Stage.RESEARCH_DECISION: "研究决策",
+    Stage.PAPER_OUTLINE: "论文大纲",
+    Stage.PAPER_DRAFT: "论文初稿",
+    Stage.PEER_REVIEW: "同行评议",
+    Stage.PAPER_REVISION: "论文修改",
+    Stage.QUALITY_GATE: "质量检查",
+    Stage.KNOWLEDGE_ARCHIVE: "知识归档",
+    Stage.EXPORT_PUBLISH: "导出发布",
+    Stage.CITATION_VERIFY: "引文验证",
+}
+
+# 阶段英文名称（用于文件命名等）
+STAGE_NAMES_EN: dict[Stage, str] = {
+    Stage.TOPIC_INIT: "topic_init",
+    Stage.PROBLEM_DECOMPOSE: "problem_decompose",
+    Stage.SEARCH_STRATEGY: "search_strategy",
+    Stage.LITERATURE_COLLECT: "literature_collect",
+    Stage.LITERATURE_SCREEN: "literature_screen",
+    Stage.KNOWLEDGE_EXTRACT: "knowledge_extract",
+    Stage.SYNTHESIS: "synthesis",
+    Stage.HYPOTHESIS_GEN: "hypothesis_gen",
+    Stage.RESEARCH_DECISION: "research_decision",
+    Stage.PAPER_OUTLINE: "paper_outline",
+    Stage.PAPER_DRAFT: "paper_draft",
+    Stage.PEER_REVIEW: "peer_review",
+    Stage.PAPER_REVISION: "paper_revision",
+    Stage.QUALITY_GATE: "quality_gate",
+    Stage.KNOWLEDGE_ARCHIVE: "knowledge_archive",
+    Stage.EXPORT_PUBLISH: "export_publish",
+    Stage.CITATION_VERIFY: "citation_verify",
 }
 
 

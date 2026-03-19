@@ -1,0 +1,16 @@
+{
+  "stage_id": "05-literature_screen",
+  "stage_name_cn": "文献筛选",
+  "run_id": "我的文科论文",
+  "status": "done",
+  "decision": "proceed",
+  "output_artifacts": [
+    "literature_screening.md"
+  ],
+  "evidence_refs": [
+    "stage-05/literature_screening.md"
+  ],
+  "error": null,
+  "ts": "2026-03-19T07:35:06.578548+00:00",
+  "next_stage": 6
+}

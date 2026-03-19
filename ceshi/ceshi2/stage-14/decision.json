@@ -1,0 +1,16 @@
+{
+  "stage_id": "14-quality_gate",
+  "stage_name_cn": "质量检查",
+  "run_id": "我的文科论文",
+  "status": "done",
+  "decision": "proceed",
+  "output_artifacts": [
+    "quality_report.md"
+  ],
+  "evidence_refs": [
+    "stage-14/quality_report.md"
+  ],
+  "error": null,
+  "ts": "2026-03-19T07:47:54.212750+00:00",
+  "next_stage": 15
+}

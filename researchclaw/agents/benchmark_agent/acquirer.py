@@ -58,7 +58,7 @@ class AcquirerAgent(BaseAgent):
             f"Datasets to load:\n" + "\n".join(bench_specs) + "\n\n"
             "Generate the data loading code."
         )
-        return self._chat(system, user, max_tokens=4096, temperature=0.2)
+        return self._chat(system, user, max_tokens=40960, temperature=0.2)
 
     def _generate_baseline_code(
         self,
@@ -101,7 +101,7 @@ class AcquirerAgent(BaseAgent):
             f"Baseline Methods:\n" + "\n".join(base_specs) + "\n\n"
             "Generate the baseline instantiation code."
         )
-        return self._chat(system, user, max_tokens=4096, temperature=0.2)
+        return self._chat(system, user, max_tokens=40960, temperature=0.2)
 
     def _generate_setup_script(
         self,

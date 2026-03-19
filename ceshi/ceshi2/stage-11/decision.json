@@ -1,0 +1,16 @@
+{
+  "stage_id": "11-paper_draft",
+  "stage_name_cn": "论文初稿",
+  "run_id": "我的文科论文",
+  "status": "done",
+  "decision": "proceed",
+  "output_artifacts": [
+    "paper_draft.md"
+  ],
+  "evidence_refs": [
+    "stage-11/paper_draft.md"
+  ],
+  "error": null,
+  "ts": "2026-03-19T07:43:40.699686+00:00",
+  "next_stage": 12
+}

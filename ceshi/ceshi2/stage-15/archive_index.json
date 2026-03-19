@@ -1,0 +1,29 @@
+{
+  "project": "我的文科论文",
+  "topic": "数字时代下的传统文化传承与创新研究",
+  "field": "sociology",
+  "stages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "final_artifacts": [
+    "stage-13/paper_revised.md",
+    "stage-14/quality_report.md"
+  ],
+  "generated": "2026-03-19T07:49:00.854002+00:00"
+}

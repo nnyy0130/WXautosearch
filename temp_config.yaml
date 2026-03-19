@@ -1,0 +1,57 @@
+project:
+  name: 我的文科论文
+  mode: semi-auto
+research:
+  topic: 数字时代下的传统文化传承与创新研究
+  field: sociology
+  paper_type: master
+  language: zh
+  domains:
+  - 数字社会学
+  - 文化传承
+  - 创新研究
+  target_length: 4000
+  min_references: 30
+  max_references: 80
+runtime:
+  timezone: Asia/Shanghai
+  retry_limit: 3
+  approval_timeout_hours: 24
+  save_intermediate: true
+notifications:
+  channel: console
+  on_gate_required: true
+  on_stage_complete: true
+  on_stage_fail: true
+knowledge_base:
+  backend: markdown
+  root: ./kb
+llm:
+  provider: openai-compatible
+  base_url: http://127.0.0.1:1234/v1
+  api_key: sk-lm-h6qVPurX:Sr6suwR5ve1ftHxkiaxz
+  primary_model: qwen3.5-35b-a3b-uncensored-hauhaucs-aggressive
+  fallback_models: []
+security:
+  hitl_required_stages:
+  - 5
+  - 14
+  allow_export_without_approval: false
+  redact_sensitive_logs: true
+writing:
+  style: academic
+  citation_format: gb7714
+  abstract_length: 400
+  keywords_count: 5
+  enable_auto_polish: true
+export:
+  formats:
+  - docx
+  - pdf
+  template: default
+  include_cover: true
+  include_toc: true
+  include_abstract_en: true
+prompts:
+  custom_file: ''
+  language: zh

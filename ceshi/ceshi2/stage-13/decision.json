@@ -1,0 +1,16 @@
+{
+  "stage_id": "13-paper_revision",
+  "stage_name_cn": "论文修改",
+  "run_id": "我的文科论文",
+  "status": "done",
+  "decision": "proceed",
+  "output_artifacts": [
+    "paper_revised.md"
+  ],
+  "evidence_refs": [
+    "stage-13/paper_revised.md"
+  ],
+  "error": null,
+  "ts": "2026-03-19T07:45:54.089589+00:00",
+  "next_stage": 14
+}

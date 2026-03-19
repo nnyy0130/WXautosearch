@@ -1,0 +1,17 @@
+{
+  "stage_id": "15-knowledge_archive",
+  "stage_name_cn": "知识归档",
+  "run_id": "我的文科论文",
+  "status": "done",
+  "decision": "proceed",
+  "output_artifacts": [
+    "archive.md",
+    "archive_index.json"
+  ],
+  "evidence_refs": [
+    "stage-15/archive.md"
+  ],
+  "error": null,
+  "ts": "2026-03-19T07:49:00.855002+00:00",
+  "next_stage": 16
+}

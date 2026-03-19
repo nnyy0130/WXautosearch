@@ -1,0 +1,16 @@
+{
+  "stage_id": "07-synthesis",
+  "stage_name_cn": "文献综合",
+  "run_id": "我的文科论文",
+  "status": "done",
+  "decision": "proceed",
+  "output_artifacts": [
+    "literature_synthesis.md"
+  ],
+  "evidence_refs": [
+    "stage-07/literature_synthesis.md"
+  ],
+  "error": null,
+  "ts": "2026-03-19T07:37:15.283050+00:00",
+  "next_stage": 8
+}

@@ -1,0 +1,16 @@
+{
+  "stage_id": "06-knowledge_extract",
+  "stage_name_cn": "知识提取",
+  "run_id": "我的文科论文",
+  "status": "done",
+  "decision": "proceed",
+  "output_artifacts": [
+    "knowledge_extraction.md"
+  ],
+  "evidence_refs": [
+    "stage-06/knowledge_extraction.md"
+  ],
+  "error": null,
+  "ts": "2026-03-19T07:36:09.130567+00:00",
+  "next_stage": 7
+}

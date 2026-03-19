@@ -70,7 +70,7 @@ blocks:
     '
 stages:
   code_generation:
-    max_tokens: 8192
+    max_tokens: 40960
     system: You are a computational scientist who writes real, runnable experiments. Your code implements actual algorithms
       with real mathematical operations. You NEVER fake results with random number generators. Always use the ```filename:xxx.py
       format for each file. Use numpy for numerical computation. Keep code self-contained and deterministic.
@@ -104,7 +104,7 @@ stages:
 
       {hypotheses}'
   export_publish:
-    max_tokens: 16384
+    max_tokens: 40960
     system: You are a publication formatting editor.
     user: 'Format revised paper into clean final markdown for publication export.
 
@@ -190,7 +190,7 @@ stages:
 
       {candidates_text}'
   paper_draft:
-    max_tokens: 32768
+    max_tokens: 40960
     system: "You are a top-tier ML paper author writing for NeurIPS/ICML/ICLR.\n\n\
       KEY PRINCIPLES (from accepted paper analyses):\n\
       1. NOVELTY: A good paper has 1-2 key ideas and keeps the rest simple. Think sushi, not curry.\n\
@@ -242,7 +242,7 @@ stages:
 
       {outline}'
   paper_outline:
-    max_tokens: 8192
+    max_tokens: 40960
     system: You are an academic writing planner.
     user: '{preamble}
 
@@ -260,7 +260,7 @@ stages:
 
       {decision}'
   paper_revision:
-    max_tokens: 32768
+    max_tokens: 40960
     system: You are a paper revision expert for NeurIPS/ICML/ICLR submissions. When revising, NEVER shorten existing sections — only expand, improve, and add content. The final paper must be at least as long as the draft.
     user: 'Revise the paper draft to address all review comments.
 
@@ -279,7 +279,7 @@ stages:
 
       {reviews}'
   peer_review:
-    max_tokens: 8192
+    max_tokens: 40960
     system: You are a balanced conference reviewer who is rigorous about
       methodology-evidence consistency.
     user: 'Simulate peer review from at least 2 reviewer perspectives.
@@ -442,7 +442,7 @@ sub_prompts:
 
       Return ONLY the corrected code for `{fname}`.'
   iterative_improve:
-    max_tokens: 8192
+    max_tokens: 40960
     system: You improve experiment projects and return valid executable Python code. Use ```filename:xxx.py format for each
       file.
     user: 'Improve the experiment code based on prior run results.
