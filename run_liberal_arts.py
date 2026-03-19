@@ -52,16 +52,28 @@ def main():
     )
     
     parser.add_argument(
+        "--manual-topic",
+        type=str,
+        help="手动指定研究选题（覆盖配置文件中的主题）",
+    )
+    
+    parser.add_argument(
+        "--paper-dir",
+        type=str,
+        help="手动指定本地论文目录（包含需要参考和引用的论文）",
+    )
+    
+    parser.add_argument(
         "--stage",
         type=int,
         default=1,
-        help="起始阶段 (1-17, 默认: 1)",
+        help="起始阶段 (1-12, 默认: 1)",
     )
     
     parser.add_argument(
         "--end-stage",
         type=int,
-        help="结束阶段 (1-17, 默认: 运行到结束)",
+        help="结束阶段 (1-12, 默认: 运行到结束)",
     )
     
     parser.add_argument(
@@ -110,12 +122,22 @@ def main():
         sys.exit(1)
     
     # 覆盖配置参数
-    if args.topic:
+    if args.manual_topic:
         # 由于dataclass是frozen的，需要重新创建
+        from dataclasses import replace
+        research_config = replace(config.research, topic=args.manual_topic)
+        config = replace(config, research=research_config)
+        logger.info(f"使用手动指定主题: {args.manual_topic}")
+    elif args.topic:
         from dataclasses import replace
         research_config = replace(config.research, topic=args.topic)
         config = replace(config, research=research_config)
         logger.info(f"使用命令行主题: {args.topic}")
+    
+    # 当指定本地论文目录时，使用研究主题作为论文名称
+    if args.paper_dir:
+        logger.info(f"使用本地论文目录: {args.paper_dir}")
+        logger.info(f"论文名称: {config.research.topic}")
     
     if args.field:
         from dataclasses import replace
@@ -127,15 +149,25 @@ def main():
     try:
         start_stage = Stage(args.stage)
     except ValueError:
-        logger.error(f"无效的起始阶段: {args.stage} (必须是1-17)")
+        logger.error(f"无效的起始阶段: {args.stage} (必须是1-12)")
         sys.exit(1)
+    
+    # 当指定了本地论文目录时，根据起始阶段调整实际执行阶段
+    if args.paper_dir:
+        if start_stage in (Stage.TOPIC_INIT, Stage.PROBLEM_DECOMPOSE):
+            # 如果选择的是1或2阶段，从第3阶段开始
+            logger.info(f"检测到本地论文目录，自动从阶段 3 (文献处理) 开始执行")
+            start_stage = Stage.LITERATURE_PROCESS
+        else:
+            # 如果选择的是3阶段或之后的阶段，从选择的阶段开始
+            logger.info(f"检测到本地论文目录，从阶段 {int(start_stage)} 开始执行")
     
     end_stage = None
     if args.end_stage:
         try:
             end_stage = Stage(args.end_stage)
         except ValueError:
-            logger.error(f"无效的结束阶段: {args.end_stage} (必须是1-17)")
+            logger.error(f"无效的结束阶段: {args.end_stage} (必须是1-12)")
             sys.exit(1)
     
     # 初始化LLM客户端（如果不是干运行）
@@ -172,6 +204,7 @@ def main():
             start_stage=start_stage,
             end_stage=end_stage,
             resume=args.resume,
+            paper_dir=args.paper_dir,
         )
         
         if success:

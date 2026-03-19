@@ -497,6 +497,34 @@ class LiberalArtsGUI:
         self.approval_timeout.grid(row=0, column=3, sticky=tk.W, padx=5, pady=5)
         self.approval_timeout.set(24)
         
+        # 最小年份
+        ttk.Label(runtime_frame, text="文献最小年份:").grid(
+            row=1, column=0, sticky=tk.W, padx=5, pady=5
+        )
+        self.min_year = ttk.Spinbox(
+            runtime_frame, 
+            from_=1900, 
+            to=2026, 
+            increment=1,
+            width=10
+        )
+        self.min_year.grid(row=1, column=1, sticky=tk.W, padx=5, pady=5)
+        self.min_year.set(2019)
+        
+        # 回滚次数
+        ttk.Label(runtime_frame, text="研究决策回滚次数:").grid(
+            row=1, column=2, sticky=tk.W, padx=5, pady=5
+        )
+        self.max_pivots = ttk.Spinbox(
+            runtime_frame, 
+            from_=0, 
+            to=5, 
+            increment=1,
+            width=10
+        )
+        self.max_pivots.grid(row=1, column=3, sticky=tk.W, padx=5, pady=5)
+        self.max_pivots.set(2)
+        
     def init_run_frame(self):
         """初始化运行页面"""
         # 运行配置
@@ -513,7 +541,7 @@ class LiberalArtsGUI:
         )
         self.start_stage = ttk.Combobox(
             run_config_frame,
-            values=[f"{i} - {self.get_stage_name(i)}" for i in range(1, 18)],
+            values=[f"{i} - {self.get_stage_name(i)}" for i in range(1, 13)],
             width=30,
             state="readonly"
         )
@@ -526,7 +554,7 @@ class LiberalArtsGUI:
         )
         self.end_stage = ttk.Combobox(
             run_config_frame,
-            values=["运行到结束"] + [f"{i} - {self.get_stage_name(i)}" for i in range(1, 18)],
+            values=["运行到结束"] + [f"{i} - {self.get_stage_name(i)}" for i in range(1, 13)],
             width=30,
             state="readonly"
         )
@@ -546,6 +574,19 @@ class LiberalArtsGUI:
             text="浏览",
             command=self.browse_output_dir
         ).grid(row=1, column=3, sticky=tk.W, padx=5, pady=5)
+        
+        # 本地论文目录
+        ttk.Label(run_config_frame, text="本地论文目录:").grid(
+            row=2, column=0, sticky=tk.W, padx=5, pady=5
+        )
+        self.paper_dir = ttk.Entry(run_config_frame, width=50)
+        self.paper_dir.grid(row=2, column=1, columnspan=2, sticky=tk.W, padx=5, pady=5)
+        
+        ttk.Button(
+            run_config_frame,
+            text="浏览",
+            command=self.browse_paper_dir
+        ).grid(row=2, column=3, sticky=tk.W, padx=5, pady=5)
         
         ttk.Button(
             run_config_frame,
@@ -621,21 +662,16 @@ class LiberalArtsGUI:
         stage_names = {
             1: "选题初始化",
             2: "问题分解",
-            3: "检索策略",
-            4: "文献收集",
-            5: "文献筛选",
-            6: "知识提取",
-            7: "文献综合",
-            8: "论点生成",
-            9: "研究决策",
-            10: "论文大纲",
-            11: "论文初稿",
-            12: "同行评议",
-            13: "论文修改",
-            14: "质量检查",
-            15: "知识归档",
-            16: "导出发布",
-            17: "引文验证"
+            3: "文献处理",
+            4: "文献综合",
+            5: "论点生成",
+            6: "研究决策",
+            7: "论文大纲",
+            8: "论文初稿",
+            9: "同行评议",
+            10: "论文修改",
+            11: "质量检查",
+            12: "成果输出"
         }
         return stage_names.get(stage_num, f"阶段{stage_num}")
         
@@ -653,6 +689,13 @@ class LiberalArtsGUI:
             self.output_dir.delete(0, tk.END)
             self.output_dir.insert(0, directory)
             
+    def browse_paper_dir(self):
+        """浏览本地论文目录"""
+        directory = filedialog.askdirectory()
+        if directory:
+            self.paper_dir.delete(0, tk.END)
+            self.paper_dir.insert(0, directory)
+            
     def test_llm_connection(self):
         """测试LLM连接"""
         messagebox.showinfo("测试", "LLM连接测试功能待实现\n请确保API配置正确")
@@ -660,7 +703,58 @@ class LiberalArtsGUI:
     def load_default_config(self):
         """加载默认配置"""
         if self.config_path.exists():
-            self.load_config()
+            try:
+                with open(self.config_path, 'r', encoding='utf-8') as f:
+                    config = yaml.safe_load(f)
+                
+                # 加载项目配置
+                if 'project' in config:
+                    self.project_name.delete(0, tk.END)
+                    self.project_name.insert(0, config['project'].get('name', ''))
+                    self.project_mode.set(config['project'].get('mode', 'semi-auto'))
+                
+                # 加载研究配置
+                if 'research' in config:
+                    research = config['research']
+                    self.research_topic.delete(0, tk.END)
+                    self.research_topic.insert(0, research.get('topic', ''))
+                    
+                    field = research.get('field', 'sociology')
+                    self.research_field.set(f"{field} - {self.get_field_name(field)}")
+                    
+                    paper_type = research.get('paper_type', 'master')
+                    self.paper_type.set(f"{paper_type} - {self.get_paper_type_name(paper_type)}")
+                    
+                    domains = research.get('domains', [])
+                    self.research_domains.delete("1.0", tk.END)
+                    self.research_domains.insert("1.0", "\n".join(domains))
+                    
+                    self.target_length.set(research.get('target_length', 30000))
+                    self.min_refs.set(research.get('min_references', 30))
+                    self.max_refs.set(research.get('max_references', 80))
+                
+                # 加载运行时配置
+                if 'runtime' in config:
+                    runtime = config['runtime']
+                    self.retry_limit.set(runtime.get('retry_limit', 3))
+                    self.approval_timeout.set(runtime.get('approval_timeout_hours', 24))
+                    self.max_pivots.set(runtime.get('max_pivots', 2))
+                    self.min_year.set(runtime.get('min_year', 2019))
+                
+                # 加载LLM配置
+                if 'llm' in config:
+                    llm = config['llm']
+                    self.llm_provider.set(llm.get('provider', 'openai-compatible'))
+                    self.llm_base_url.delete(0, tk.END)
+                    self.llm_base_url.insert(0, llm.get('base_url', ''))
+                    self.llm_api_key.delete(0, tk.END)
+                    self.llm_api_key.insert(0, llm.get('api_key', ''))
+                    self.llm_primary_model.delete(0, tk.END)
+                    self.llm_primary_model.insert(0, llm.get('primary_model', ''))
+                
+                self.status_label.config(text=f"已加载默认配置: {self.config_path}")
+            except Exception as e:
+                self.status_label.config(text=f"加载默认配置失败: {e}")
             
     def load_config(self):
         """从文件加载配置"""
@@ -700,6 +794,14 @@ class LiberalArtsGUI:
                 self.target_length.set(research.get('target_length', 30000))
                 self.min_refs.set(research.get('min_references', 30))
                 self.max_refs.set(research.get('max_references', 80))
+            
+            # 加载运行时配置
+            if 'runtime' in config:
+                runtime = config['runtime']
+                self.retry_limit.set(runtime.get('retry_limit', 3))
+                self.approval_timeout.set(runtime.get('approval_timeout_hours', 24))
+                self.max_pivots.set(runtime.get('max_pivots', 2))
+                self.min_year.set(runtime.get('min_year', 2019))
                 
             # 加载LLM配置
             if 'llm' in config:
@@ -776,6 +878,8 @@ class LiberalArtsGUI:
                 "timezone": "Asia/Shanghai",
                 "retry_limit": int(self.retry_limit.get()),
                 "approval_timeout_hours": int(self.approval_timeout.get()),
+                "max_pivots": int(self.max_pivots.get()),
+                "min_year": int(self.min_year.get()),
                 "save_intermediate": True
             },
             "notifications": {
@@ -796,7 +900,7 @@ class LiberalArtsGUI:
                 "fallback_models": [m.strip() for m in self.llm_fallback_models.get().split(",") if m.strip()]
             },
             "security": {
-                "hitl_required_stages": [5, 14],
+                "hitl_required_stages": [3, 11],
                 "allow_export_without_approval": False,
                 "redact_sensitive_logs": True
             },
@@ -837,6 +941,11 @@ class LiberalArtsGUI:
             self.target_length.set(30000)
             self.min_refs.set(30)
             self.max_refs.set(80)
+            
+            self.retry_limit.set(3)
+            self.approval_timeout.set(24)
+            self.max_pivots.set(2)
+            self.min_year.set(2019)
             
             self.llm_provider.set("openai-compatible")
             self.llm_base_url.delete(0, tk.END)
@@ -891,6 +1000,10 @@ class LiberalArtsGUI:
             messagebox.showerror("错误", "请输入API密钥，或选择干运行模式！")
             return
             
+        # 检查是否指定了本地论文目录
+        paper_dir = self.paper_dir.get().strip()
+        run_mode = "手动执行" if paper_dir else "自动执行"
+        
         # 清空日志
         self.log_text.delete("1.0", tk.END)
         self.log("=" * 60)
@@ -899,6 +1012,8 @@ class LiberalArtsGUI:
         self.log(f"研究主题: {self.research_topic.get()}")
         self.log(f"研究领域: {self.research_field.get()}")
         self.log(f"论文类型: {self.paper_type.get()}")
+        self.log(f"运行模式: {run_mode}")
+        self.log(f"本地论文目录: {paper_dir if paper_dir else '未指定'}")
         self.log(f"干运行模式: {self.dry_run.get()}")
         self.log("=" * 60)
         
@@ -938,7 +1053,21 @@ class LiberalArtsGUI:
                 cmd.append("--resume")
                 
             # 解析起始阶段
-            start_stage = self.start_stage.get().split(" - ")[0]
+            paper_dir = self.paper_dir.get().strip()
+            user_selected_stage = self.start_stage.get().split(" - ")[0]
+            if paper_dir:
+                # 如果指定了本地论文目录，根据用户选择的起始阶段调整
+                if user_selected_stage in ("1", "2"):
+                    # 如果选择的是1或2阶段，从第3阶段开始
+                    start_stage = "3"
+                    self.log("\n检测到本地论文目录，自动从文献处理阶段开始\n")
+                else:
+                    # 如果选择的是3阶段或之后的阶段，从选择的阶段开始
+                    start_stage = user_selected_stage
+                    self.log(f"\n检测到本地论文目录，从阶段 {start_stage} 开始执行\n")
+            else:
+                # 否则使用用户选择的起始阶段
+                start_stage = user_selected_stage
             cmd.extend(["--stage", start_stage])
             
             # 解析结束阶段
@@ -948,6 +1077,11 @@ class LiberalArtsGUI:
                 cmd.extend(["--end-stage", end_stage])
                 
             cmd.extend(["--output", self.output_dir.get()])
+            
+            # 添加本地论文目录参数
+            paper_dir = self.paper_dir.get().strip()
+            if paper_dir:
+                cmd.extend(["--paper-dir", paper_dir])
             
             self.log(f"\n执行命令: {' '.join(cmd)}\n")
             
@@ -1020,7 +1154,7 @@ class LiberalArtsGUI:
             return
         
         # 检查是否有生成好的论文
-        final_paper_path = output_path / "stage-16" / "paper_final.md"
+        final_paper_path = output_path / "stage-12" / "paper_final.md"
         if not final_paper_path.exists():
             messagebox.showerror("错误", "未找到生成好的论文，请先运行论文生成流程！")
             return

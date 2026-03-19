@@ -434,27 +434,16 @@ class AutoResearchClawGUI:
         stage_map = {
             "1": "TOPIC_INIT",
             "2": "PROBLEM_DECOMPOSE",
-            "3": "SEARCH_STRATEGY",
-            "4": "LITERATURE_COLLECT",
-            "5": "LITERATURE_SCREEN",
-            "6": "KNOWLEDGE_EXTRACT",
-            "7": "SYNTHESIS",
-            "8": "HYPOTHESIS_GEN",
-            "9": "EXPERIMENT_DESIGN",
-            "10": "CODE_GENERATION",
-            "11": "RESOURCE_PLANNING",
-            "12": "EXPERIMENT_RUN",
-            "13": "ITERATIVE_REFINE",
-            "14": "RESULT_ANALYSIS",
-            "15": "RESEARCH_DECISION",
-            "16": "PAPER_OUTLINE",
-            "17": "PAPER_DRAFT",
-            "18": "PEER_REVIEW",
-            "19": "PAPER_REVISION",
-            "20": "QUALITY_GATE",
-            "21": "KNOWLEDGE_ARCHIVE",
-            "22": "EXPORT_PUBLISH",
-            "23": "CITATION_VERIFY"
+            "3": "LITERATURE_PROCESS",
+            "4": "SYNTHESIS",
+            "5": "HYPOTHESIS_GEN",
+            "6": "RESEARCH_DECISION",
+            "7": "PAPER_OUTLINE",
+            "8": "PAPER_DRAFT",
+            "9": "PEER_REVIEW",
+            "10": "PAPER_REVISION",
+            "11": "QUALITY_GATE",
+            "12": "FINALIZATION"
         }
         if from_stage and from_stage.isdigit() and from_stage in stage_map:
             from_stage = stage_map[from_stage]
